@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxurious Textured Wedding Envelope</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --container-w: 100vw;
+      --container-h: 100dvh;
+
+      --leather: url('https://img.freepik.com/premium-photo/red-abstract-uneven-grunge-background-texture-chamois-leather-grain-surface-pattern_273651-335.jpg?semt=ais_hybrid&w=740&q=80');
+      --floral: url('https://img.freepik.com/premium-vector/cute-floral-background-vector-white-daisy-flower-print-wallpaper-with-hand-drawn_654662-5565.jpg?semt=ais_hybrid&w=740&q=80');
+
+      --leather-blend: linear-gradient(rgba(45, 10, 15, 0.6), rgba(30, 5, 10, 0.8)), var(--leather);
+      --floral-blend: linear-gradient(rgba(255,255,255,0.15), rgba(255,255,255,0.35)), var(--floral);
+      --floral-dark: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), var(--floral);
+
+      --gold-primary: #b59146;
+      --gold-light: #e6cd84;
+      --gold-dark: #6b4c1a;
+      --paper-bg: #fcfbf8;
+      --text-dark: #2c241b;
+      --text-muted: #7a6e61;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: #ede7df;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slides {
+      height: var(--container-h);
+      width: var(--container-w);
+      margin: 0 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      touch-action: none;
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
+    }
+    .slides::-webkit-scrollbar {
+      display: none;
+    }
+
+    .snap-point {
+      height: var(--container-h);
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .scroll-track { position: relative; z-index: 1; }
+
+    .sticky-container {
+      position: sticky; top: 0; height: var(--container-h);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('https://raw.githubusercontent.com/mehebub648/Wedding-Invitation-Envelope/refs/heads/main/bg.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      --env-w: calc(var(--container-w) * 0.9); --env-h: calc(var(--container-w) * 0.6);
+      width: var(--env-w); height: var(--env-h); perspective: 2000px;
+      --p-seal: 0; --p-flap: 0; --p-slide: 0; --p-expand: 0;
+      z-index: 10;
+      transform: translateZ(0);
+    }
+
+    .texture-leather { background-image: var(--leather-blend); background-size: cover; background-position: center; }
+    .texture-floral { background-image: var(--floral-blend); background-size: cover; background-position: center; }
+    .texture-floral-dark { background-image: var(--floral-dark); background-size: cover; background-position: center; }
+
+    .envelope-back {
+      position: absolute; inset: 0; border-radius: 4px;
+      box-shadow: 0 35px 65px rgba(50, 35, 25, 0.45), inset 0 0 40px rgba(0,0,0,0.6); z-index: 1;
+    }
+
+    .envelope-liner {
+      position: absolute; inset: 2px; clip-path: url(#clip-top); z-index: 2;
+      border-radius: 4px 4px 0 0; box-shadow: inset 0 10px 20px rgba(0,0,0,0.2);
+    }
+
+    .invitation-letter {
+      position: absolute;
+      background-color: #eaddcf;
+      background-image: url('https://raw.githubusercontent.com/mehebub648/Wedding-Invitation-Envelope/refs/heads/main/Cover-1.jpg');
+      background-size: cover;
+      background-position: center 0%;
+      background-repeat: no-repeat;
+      box-shadow: 0 15px 50px rgba(40, 30, 20, calc(0.35 * (1 - var(--p-expand))));
+      box-sizing: border-box; z-index: 3; left: 50%; top: 50%;
+      will-change: transform, width, height, background-position;
+
+      --let-w: calc(var(--env-w) - 20px); --let-h: calc(var(--env-h) - 20px);
+      width: calc(var(--let-w) + var(--p-expand) * (var(--container-w) - var(--let-w)));
+      height: calc(var(--let-h) + var(--p-expand) * (var(--container-h) - var(--let-h)));
+      transform: translate(-50%, calc(-50% - (var(--p-slide) * 110%) + (var(--p-expand) * 110%)));
+
+      padding: 0;
+      padding-top: calc(35px + var(--p-expand) * (var(--container-h) * 0.12));
+      border-radius: calc(4px - var(--p-expand) * 4px);
+
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
+    }
+
+    .letter-border {
+      position: absolute; inset: calc(15px * (1 - var(--p-expand)));
+      border: 1px solid rgba(181, 145, 70, calc(0.7 * (1 - var(--p-expand))));
+      outline: 1px solid rgba(181, 145, 70, calc(0.7 * (1 - var(--p-expand))));
+      outline-offset: -5px; pointer-events: none;
+    }
+
+    .couple-names {
+      font-family: 'Great Vibes', cursive; font-size: clamp(48px, calc(var(--container-w) * 0.09), 80px);
+      color: var(--gold-dark); margin: 0; font-weight: 400; line-height: 1.1;
+      text-shadow: 0 2px 20px rgba(255, 255, 255, 0.95), 0 1px 3px rgba(255, 255, 255, 0.8);
+      z-index: 2;
+      transition: opacity 0.4s ease;
+    }
+
+    .invitation-details {
+      height: calc(var(--p-expand) * 140px); margin-top: calc(var(--p-expand) * 15px);
+      opacity: var(--p-expand); overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      z-index: 2;
+      transition: opacity 0.4s ease;
+    }
+
+    .invitation-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(17px, calc(var(--container-w) * 0.035), 22px); color: var(--text-dark);
+      letter-spacing: 3px; line-height: 1.7; text-transform: uppercase;
+      font-weight: 600; text-shadow: 0 1px 15px rgba(255, 255, 255, 1);
+    }
+
+    .invitation-date {
+      display: block; margin-top: 18px; font-weight: 600; color: var(--gold-dark); letter-spacing: 5px;
+      font-family: 'Montserrat', sans-serif; font-size: 14px; text-transform: uppercase;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 1);
+    }
+
+    .flap-layer { position: absolute; inset: 0; pointer-events: none; }
+    .flap-left { z-index: 4; filter: drop-shadow(4px 0 8px rgba(0, 0, 0, 0.35)); }
+    .flap-left-shape { width: 100%; height: 100%; clip-path: url(#clip-left); border-radius: 4px 0 0 4px; }
+    .flap-right { z-index: 4; filter: drop-shadow(-4px 0 8px rgba(0, 0, 0, 0.35)); }
+    .flap-right-shape { width: 100%; height: 100%; clip-path: url(#clip-right); border-radius: 0 4px 4px 0; }
+    .flap-bottom { z-index: 5; filter: drop-shadow(0 -4px 12px rgba(0, 0, 0, 0.45)); }
+    .flap-bottom-shape { width: 100%; height: 100%; clip-path: url(#clip-bottom); border-radius: 0 0 4px 4px; }
+
+    .top-flap-wrapper {
+      position: absolute; inset: 0; z-index: 6;
+      transform-origin: top; transform-style: preserve-3d; transform: rotateX(calc(var(--p-flap) * 180deg));
+    }
+    .flap-top { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); position: absolute; inset: 0; transform-style: preserve-3d; }
+    .flap-top-paper { position: absolute; inset: 0; clip-path: url(#clip-top); border-radius: 4px 4px 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flap-top-inside { position: absolute; inset: 0; clip-path: url(#clip-top); border-radius: 4px 4px 0 0; transform: rotateX(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flap-top-inside-floral { position: absolute; inset: 0; clip-path: url(#clip-top-inner); }
+
+    .wax-seal {
+      position: absolute; top: 54%; left: 50%; width: 85px; height: 85px;
+      background-image: url('https://i.postimg.cc/TYd4bZmT/Beige-Elegant-Envelope-Coming-Soon-Instagram-Post-(1).png');
+      background-size: cover; background-position: center; border-radius: 50%; z-index: 7;
+      opacity: calc(1 - var(--p-seal)); transform: translate(-50%, -50%) scale(calc(1 - var(--p-seal)));
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4));
+    }
+
+    .scroll-indicator {
+      position: absolute; bottom: 45px; color: var(--gold-primary); font-size: 12px; font-weight: 600;
+      letter-spacing: 5px; text-transform: uppercase; animation: pulse 2s infinite; z-index: 50;
+      transition: opacity 0.3s;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(6px); } }
+
+    .cards-container {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30; pointer-events: none;
+    }
+
+    .stack-card {
+      pointer-events: none;
+      position: absolute; width: calc(var(--container-w) * 0.9); max-height: calc(var(--container-h) * 0.85);
+      background: linear-gradient(135deg, rgba(255, 254, 251, 0.98), rgba(245, 240, 230, 0.98));
+      border-radius: 8px;
+      border: 1px solid rgba(181, 145, 70, 0.3);
+      box-shadow: 0 15px 40px -10px rgba(40, 30, 20, 0.4), 0 0 15px rgba(181, 145, 70, 0.05);
+      padding: clamp(16px, calc(var(--container-w) * 0.04), 28px) clamp(16px, calc(var(--container-w) * 0.04), 28px) clamp(24px, calc(var(--container-w) * 0.05), 40px);
+      box-sizing: border-box; text-align: center;
+      overflow: hidden;
+      opacity: 1; transform-origin: center center; transform: translateY(calc(var(--container-h) * 1.2)) rotate(15deg);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      backdrop-filter: blur(12px);
+      will-change: transform;
+    }
+
+    .stack-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(32px, calc(var(--container-w) * 0.08), 48px);
+      color: var(--gold-dark);
+      margin: clamp(12px, calc(var(--container-h) * 0.02), 20px) 0 clamp(8px, calc(var(--container-h) * 0.015), 12px) 0;
+      font-weight: 400;
+    }
+
+    .stack-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(16px, calc(var(--container-w) * 0.04), 19px);
+      line-height: 1.6;
+      color: var(--text-dark);
+      margin: 0 0 clamp(10px, calc(var(--container-h) * 0.02), 18px) 0;
+    }
+
+    .stack-image {
+      width: 100%;
+      height: clamp(160px, calc(var(--container-h) * 0.28), 260px);
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      filter: contrast(1.05) brightness(0.98) sepia(0.1);
+    }
+
+    .rsvp-form {
+      display: flex; flex-direction: column;
+      gap: clamp(12px, calc(var(--container-h) * 0.02), 20px);
+      margin-top: clamp(15px, calc(var(--container-h) * 0.02), 20px);
+    }
+
+    .rsvp-form input, .rsvp-form select, .rsvp-form textarea {
+      width: 100%; padding: clamp(10px, calc(var(--container-h) * 0.015), 14px) 8px; border: none; border-bottom: 1px solid rgba(181, 145, 70, 0.4);
+      background: transparent; color: var(--text-dark);
+      font-family: 'Cormorant Garamond', serif; font-size: clamp(16px, calc(var(--container-w) * 0.04), 18px); border-radius: 0; outline: none; transition: all 0.3s ease; box-sizing: border-box;
+    }
+
+    .rsvp-form input::placeholder, .rsvp-form textarea::placeholder { color: var(--text-muted); font-style: italic; }
+
+    .rsvp-form select option { color: var(--text-dark); background-color: var(--paper-bg); }
+    .rsvp-form input:focus, .rsvp-form select:focus, .rsvp-form textarea:focus {
+      border-bottom-color: var(--gold-dark);
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .btn-gold {
+      background-color: var(--gold-primary); color: #fff; border: 1px solid var(--gold-light);
+      padding: clamp(12px, calc(var(--container-h) * 0.02), 16px); font-family: 'Montserrat', sans-serif;
+      text-transform: uppercase; letter-spacing: 3px; font-weight: 600; font-size: 11px; cursor: pointer; border-radius: 4px;
+      transition: all 0.4s ease; margin-top: clamp(8px, calc(var(--container-h) * 0.015), 12px);
+    }
+    .btn-gold:hover { background-color: var(--gold-dark); border-color: var(--gold-dark); transform: translateY(-3px); box-shadow: 0 10px 25px rgba(107, 76, 26, 0.3); }
+
+    @media (min-width: 768px) {
+      :root {
+        --container-w: 420px;
+        --container-h: min(850px, 90vh);
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-image: var(--leather-blend);
+        background-size: cover;
+      }
+      .slides {
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 10px rgba(255,255,255,0.05);
+        background-color: #ede7df;
+        pointer-events: auto;
+      }
+    }
+
+    .swipe-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      pointer-events: none;
+      color: #ffffff;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .swipe-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .swipe-animation-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+    }
+
+    .swipe-overlay.show .swipe-animation-wrapper {
+      animation: swipeUpAction 1.8s ease-in-out forwards;
+    }
+
+    .floating-arrows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .arrow-up {
+      width: 28px;
+      height: 28px;
+      margin-bottom: -14px;
+      opacity: 0;
+    }
+
+    .arrow-up:nth-child(1) { animation: cascadeFade 2.5s infinite 0.1s; }
+    .arrow-up:nth-child(2) { animation: cascadeFade 2.5s infinite 0.25s; }
+
+    .hand-pointer-icon {
+      width: 84px;
+      height: 84px;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4));
+      display: block;
+    }
+
+    .swipe-instruction-text {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes swipeUpAction {
+      0%   { transform: translateY(60px); opacity: 0; }
+      15%  { transform: translateY(60px); opacity: 1; }
+      85%  { transform: translateY(-60px); opacity: 1; }
+      100% { transform: translateY(-60px); opacity: 0; }
+    }
+
+    @keyframes cascadeFade {
+      0%, 20% { opacity: 0; transform: translateY(10px); }
+      50%     { opacity: 1; transform: translateY(0); }
+      70%, 100% { opacity: 0; transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position: absolute;">
+    <defs>
+      <clipPath id="clip-left" clipPathUnits="objectBoundingBox"><path d="M 0,0 L 0.48,0.47 Q 0.51,0.5 0.48,0.53 L 0,1 Z" /></clipPath>
+      <clipPath id="clip-right" clipPathUnits="objectBoundingBox"><path d="M 1,0 L 1,1 L 0.52,0.53 Q 0.49,0.5 0.52,0.47 Z" /></clipPath>
+      <clipPath id="clip-bottom" clipPathUnits="objectBoundingBox"><path d="M 0,1 L 1,1 L 0.53,0.48 Q 0.5,0.45 0.47,0.48 Z" /></clipPath>
+      <clipPath id="clip-top" clipPathUnits="objectBoundingBox"><path d="M 0,0 L 1,0 L 0.53,0.51 Q 0.5,0.54 0.47,0.51 Z" /></clipPath>
+      <clipPath id="clip-top-inner" clipPathUnits="objectBoundingBox"><path d="M 0.05,0.05 L 0.95,0.05 L 0.54,0.47 Q 0.5,0.5 0.46,0.47 Z" /></clipPath>
+    </defs>
+  </svg>
+
+  <div class="slides" id="slides">
+    <div class="scroll-track" id="mainTrack">
+
+    <div class="sticky-container">
+
+      <div class="envelope-wrapper">
+        <div class="envelope-back texture-floral-dark"></div>
+        <div class="envelope-liner texture-floral"></div>
+
+        <div class="invitation-letter" id="invitationCard">
+          <div class="letter-border"></div>
+          <h1 class="couple-names" id="coupleNames">William &amp; Eleanor</h1>
+          <div class="invitation-details" id="invitationDetails">
+            <p class="invitation-text">Request the honor of your presence <br>at their wedding celebration</p>
+            <span class="invitation-date">August 24th, 2026</span>
+          </div>
+        </div>
+
+        <div class="flap-layer flap-left"><div class="flap-left-shape texture-leather"></div></div>
+        <div class="flap-layer flap-right"><div class="flap-right-shape texture-leather"></div></div>
+        <div class="flap-layer flap-bottom"><div class="flap-bottom-shape texture-leather"></div></div>
+
+        <div class="top-flap-wrapper" id="topFlap">
+          <div class="flap-layer flap-top">
+            <div class="flap-top-inside texture-leather"><div class="flap-top-inside-floral texture-floral"></div></div>
+            <div class="flap-top-paper texture-leather"></div>
+          </div>
+        </div>
+
+        <div class="wax-seal"></div>
+      </div>
+
+      <div class="cards-container">
+        <div class="stack-card">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800" class="stack-image" alt="LUX Grand Gaube Evening">
+          <h2 class="stack-title">A Journey to Paradise</h2>
+          <p class="stack-text">
+            We are overjoyed to invite you to celebrate our love story on the breathtaking shores of Mauritius. Prepare for a week of unforgettable moments, crystal clear waters, and memories that will last a lifetime under the evening stars.
+          </p>
+        </div>
+
+        <div class="stack-card">
+          <div style="padding:56.25% 0 0 0;position:relative;"><iframe id="venueVideo" src="https://player.vimeo.com/video/1176167906?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;background=1" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:4px;" title="Untitled design (20)"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>
+          <h2 class="stack-title">The Venue</h2>
+          <p class="stack-text">
+            Our celebrations will be hosted at the spectacular LUX* Grand Gaube Resort, a luxury tropical retreat tucked away on a peninsula in northern Mauritius.
+          </p>
+          <p class="stack-text" style="font-weight: 600; color: var(--gold-dark); margin-top: -10px;">
+            Booking Code: WE-WEDDING26
+          </p>
+          <button type="button" class="btn-gold">Book Your Stay</button>
+        </div>
+
+        <div class="stack-card">
+          <img src="https://images.unsplash.com/photo-1534008897995-27a23e859048?q=80&w=800" class="stack-image" alt="Mauritius Travel Evening">
+          <h2 class="stack-title">Travel Details</h2>
+          <p class="stack-text">
+            Fly into Sir Seewoosagur Ramgoolam International Airport (MRU). Chauffeur airport transfers to the resort will be arranged for all guests arriving between August 22nd and 23rd.
+          </p>
+        </div>
+
+        <div class="stack-card" style="padding-top: clamp(20px, calc(var(--container-h) * 0.04), 40px);">
+          <h2 class="stack-title">RSVP</h2>
+          <p class="stack-text">Please let us know if you will be joining us for our twilight celebration by May 1st, 2026.</p>
+          <form class="rsvp-form" onsubmit="event.preventDefault(); alert('RSVP Submitted!');">
+            <input type="text" placeholder="Full Name(s)" required>
+            <input type="email" placeholder="Email Address" required>
+            <select required>
+              <option value="" disabled selected>Will you be attending?</option>
+              <option value="yes">Yes, counting the days!</option>
+              <option value="no">Regretfully, no</option>
+            </select>
+            <textarea placeholder="Dietary Requirements or Notes" rows="2"></textarea>
+            <button type="submit" class="btn-gold">Send RSVP</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="scroll-indicator" id="indicator">Swipe up/down</div>
+    </div>
+
+    <div class="snap-point"></div>
+    <div class="snap-point"></div>
+    <div class="snap-point"></div>
+    <div class="snap-point"></div>
+    <div class="snap-point"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.getElementById('slides');
+    const envelopeWrapper = document.querySelector('.envelope-wrapper');
+    const topFlap = document.getElementById('topFlap');
+    const invitationCard = document.getElementById('invitationCard');
+    const scrollIndicator = document.getElementById('indicator');
+    const coupleNames = document.getElementById('coupleNames');
+    const invitationDetails = document.getElementById('invitationDetails');
+
+    const stackCards = document.querySelectorAll('.stack-card');
+    const finalCardPositions = [
+      { r: -4, x: -12, y: -6 },
+      { r: 3, x: 8, y: 4 },
+      { r: -2, x: -6, y: 8 },
+      { r: 0, x: 0, y: 0 }
+    ];
+
+    let venuePlayer;
+    window.addEventListener('DOMContentLoaded', () => {
+      const iframe = document.getElementById('venueVideo');
+      if (iframe && typeof Vimeo !== 'undefined') {
+        venuePlayer = new Vimeo.Player(iframe);
+      }
+    });
+
+    let currentAnimationProgress = 0;
+    let targetAnimationProgress = 0;
+    let lastRenderedProgress = -1;
+    let animationStartTime = null;
+    let animationStartValue = 0;
+    const ANIMATION_DURATION = 2350; // slower envelope opening pace
+
+    const TOTAL_STEPS = 5;
+    let currentStep = 0;
+    let targetStep = 0;
+    let pendingStep = null;
+    let isStepAnimating = false;
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let touchCurrentY = 0;
+    let touchCurrentX = 0;
+    let isTouchTracking = false;
+    let hasTriggeredSwipe = false;
+    let settleTimer = null;
+    let animationLockTimer = null;
+    const WHEEL_THRESHOLD = 16;
+    const TOUCH_THRESHOLD = 14;
+    const SWIPE_X_GUARD = 22;
+
+    function easeInOutCubic(t) {
+      return t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function renderEnvelopeAnimation(timestamp) {
+      // Move towards the target progress at a mostly even, consistent speed
+      const diff = targetAnimationProgress - currentAnimationProgress;
+      const step = 0.015; // Constant speed per frame (adjust to make it faster/slower)
+      
+      if (Math.abs(diff) <= step) {
+        currentAnimationProgress = targetAnimationProgress;
+      } else {
+        currentAnimationProgress += Math.sign(diff) * step;
+      }
+
+      if (currentAnimationProgress !== lastRenderedProgress) {
+        let sealProgress = Math.min(1, currentAnimationProgress / 0.18);
+        let flapProgress = Math.max(0, Math.min(1, (currentAnimationProgress - 0.18) / 0.24));
+        let slideProgress = Math.max(0, Math.min(1, (currentAnimationProgress - 0.42) / 0.26));
+        let expandProgress = Math.max(0, Math.min(1, (currentAnimationProgress - 0.68) / 0.32));
+
+        envelopeWrapper.style.setProperty('--p-seal', sealProgress || 0);
+        envelopeWrapper.style.setProperty('--p-flap', flapProgress || 0);
+        envelopeWrapper.style.setProperty('--p-slide', slideProgress || 0);
+        envelopeWrapper.style.setProperty('--p-expand', expandProgress || 0);
+
+        topFlap.style.zIndex = flapProgress > 0.5 ? 2 : 6;
+        invitationCard.style.zIndex = expandProgress > 0.05 ? 20 : 3;
+
+        lastRenderedProgress = currentAnimationProgress;
+      }
+
+      requestAnimationFrame(renderEnvelopeAnimation);
+    }
+
+    requestAnimationFrame(renderEnvelopeAnimation);
+
+    function renderStep(stepFloat) {
+      const clampedStep = Math.max(0, Math.min(TOTAL_STEPS, stepFloat));
+
+      const envelopeProgress = Math.max(0, Math.min(1, clampedStep));
+      targetAnimationProgress = envelopeProgress;
+
+      if (clampedStep > 1.1) {
+        scrollIndicator.style.opacity = '0';
+        scrollIndicator.style.animation = 'none';
+      } else {
+        scrollIndicator.style.opacity = '1';
+        scrollIndicator.style.animation = 'pulse 2s infinite';
+      }
+
+      const backgroundProgress = Math.max(0, Math.min(1, clampedStep - 1));
+      invitationCard.style.backgroundPosition = `center ${backgroundProgress * 100}%`;
+
+      let highestVisibleIndex = -1;
+
+      stackCards.forEach((card, index) => {
+        const cardProgress = Math.max(0, Math.min(1, clampedStep - (index + 1)));
+
+        if (cardProgress > 0.01) {
+          highestVisibleIndex = index;
+        }
+
+        const pos = finalCardPositions[index % finalCardPositions.length];
+        const initialRotation = (index % 2 === 0) ? 15 : -15;
+        const rotation = initialRotation + (pos.r - initialRotation) * cardProgress;
+        const translateX = pos.x * cardProgress;
+        const translateY = (120 * (1 - cardProgress)) + (pos.y * cardProgress);
+
+        card.style.opacity = 1;
+        card.style.transform = `translate(${translateX}px, calc(var(--container-h) * ${translateY / 100})) rotate(${rotation}deg)`;
+      });
+
+      const cardsVisible = highestVisibleIndex >= 0;
+      coupleNames.style.opacity = cardsVisible ? '0' : '1';
+      invitationDetails.style.opacity = cardsVisible ? '0' : '';
+
+      stackCards.forEach((card, index) => {
+        card.style.pointerEvents = (index === highestVisibleIndex) ? 'auto' : 'none';
+      });
+      
+      if (typeof venuePlayer !== 'undefined' && venuePlayer) {
+        if (highestVisibleIndex === 1) {
+          venuePlayer.play().catch(e => console.log('Video autoplay prevented', e));
+        } else {
+          venuePlayer.pause();
+        }
+      }
+    }
+
+    function getCurrentStepFromScroll() {
+      const viewportHeight = slides.clientHeight || 1;
+      return Math.max(0, Math.min(TOTAL_STEPS, Math.round(slides.scrollTop / viewportHeight)));
+    }
+
+    function handleScroll() {
+      const isInputFocused = document.activeElement && isInteractiveTarget(document.activeElement);
+      const viewportHeight = slides.clientHeight;
+      const currentScrollY = slides.scrollTop;
+      const rawStep = currentScrollY / viewportHeight;
+      const steppedIndex = Math.round(rawStep);
+      const nearestStep = Math.max(0, Math.min(TOTAL_STEPS, steppedIndex));
+
+      currentStep = nearestStep;
+      if (!isStepAnimating && !isInputFocused) targetStep = nearestStep;
+
+      renderStep(isInputFocused ? targetStep : rawStep);
+
+      const stepY = targetStep * viewportHeight;
+      if (isStepAnimating && Math.abs(currentScrollY - stepY) < 2) {
+        currentStep = targetStep;
+        isStepAnimating = false;
+        if (animationLockTimer) {
+          clearTimeout(animationLockTimer);
+          animationLockTimer = null;
+        }
+      }
+
+      if (settleTimer) clearTimeout(settleTimer);
+    }
+
+    function goToStep(step) {
+      const clamped = Math.max(0, Math.min(TOTAL_STEPS, step));
+      
+      if (isStepAnimating) {
+        return; // Ignore new step requests while already animating
+      }
+      
+      const baseStep = getCurrentStepFromScroll();
+      if (clamped === baseStep) return;
+
+      if (typeof stopSwipeOverlay === 'function') {
+        stopSwipeOverlay();
+      }
+
+      isStepAnimating = true;
+      targetStep = clamped;
+
+      if (animationLockTimer) clearTimeout(animationLockTimer);
+      slides.scrollTo({ top: clamped * slides.clientHeight, behavior: 'smooth' });
+
+      // Fallback unlock in case some browsers stop just short of exact pixel.
+      animationLockTimer = setTimeout(() => {
+        currentStep = targetStep;
+        isStepAnimating = false;
+        animationLockTimer = null;
+        slides.scrollTo({ top: targetStep * slides.clientHeight, behavior: 'auto' });
+      }, 600); // 600ms grace period to let native scrolling momentum settle
+    }
+
+    function isInteractiveTarget(target) {
+      if (!target || !target.tagName) return false;
+      const tags = ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'OPTION'];
+      return tags.includes(target.tagName.toUpperCase());
+    }
+
+    let lastWheelTime = 0;
+    slides.addEventListener('wheel', (event) => {
+      if (isInteractiveTarget(event.target) && event.target.tagName !== 'BUTTON') return;
+      
+      if (document.activeElement && isInteractiveTarget(document.activeElement)) {
+        document.activeElement.blur();
+      }
+
+      event.preventDefault(); // Stop native momentum scrolling completely
+
+      if (Math.abs(event.deltaY) < WHEEL_THRESHOLD) return;
+
+      const now = Date.now();
+      // Block consecutive wheels completely to prevent multi-step trackpad skips
+      if (now - lastWheelTime < 1000) return; 
+      lastWheelTime = now;
+
+      const baseStep = isStepAnimating ? targetStep : getCurrentStepFromScroll();
+      goToStep(baseStep + (event.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
+
+    slides.addEventListener('touchstart', (event) => {
+      if (isInteractiveTarget(event.target)) return;
+      
+      if (document.activeElement && isInteractiveTarget(document.activeElement)) {
+        document.activeElement.blur();
+      }
+
+      if (!event.touches || !event.touches.length) return;
+      event.preventDefault();
+      isTouchTracking = true;
+      hasTriggeredSwipe = false;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      touchCurrentX = touchStartX;
+      touchCurrentY = touchStartY;
+    }, { passive: false });
+
+    slides.addEventListener('touchmove', (event) => {
+      if (isInteractiveTarget(event.target)) return;
+      if (!isTouchTracking || !event.touches || !event.touches.length) return;
+      event.preventDefault();
+      touchCurrentX = event.touches[0].clientX;
+      touchCurrentY = event.touches[0].clientY;
+
+      if (isStepAnimating || hasTriggeredSwipe) return;
+
+      const deltaX = touchStartX - touchCurrentX;
+      const deltaY = touchStartY - touchCurrentY;
+
+      if (Math.abs(deltaX) > SWIPE_X_GUARD && Math.abs(deltaX) > Math.abs(deltaY)) return;
+      if (Math.abs(deltaY) < TOUCH_THRESHOLD) return;
+
+      const baseStep = isStepAnimating ? targetStep : getCurrentStepFromScroll();
+      const nextStep = Math.max(0, Math.min(TOTAL_STEPS, baseStep + (deltaY > 0 ? 1 : -1)));
+      if (nextStep === (isStepAnimating ? targetStep : baseStep)) return;
+
+      hasTriggeredSwipe = true;
+      goToStep(nextStep);
+    }, { passive: false });
+
+    slides.addEventListener('touchend', (event) => {
+      if (isInteractiveTarget(event.target)) return;
+      if (!event.changedTouches || !event.changedTouches.length) return;
+      const touchEndX = event.changedTouches[0].clientX;
+      const touchEndY = event.changedTouches[0].clientY;
+      const deltaX = touchStartX - touchEndX;
+      const deltaY = touchStartY - touchEndY;
+      isTouchTracking = false;
+      if (Math.abs(deltaX) > SWIPE_X_GUARD && Math.abs(deltaX) > Math.abs(deltaY)) return;
+      if (Math.abs(deltaY) < TOUCH_THRESHOLD || hasTriggeredSwipe) return;
+      
+      const baseStep = isStepAnimating ? targetStep : getCurrentStepFromScroll();
+      const nextStep = Math.max(0, Math.min(TOTAL_STEPS, baseStep + (deltaY > 0 ? 1 : -1)));
+      if (nextStep === (isStepAnimating ? targetStep : baseStep)) return;
+      
+      goToStep(nextStep);
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+      const isInputFocused = document.activeElement && isInteractiveTarget(document.activeElement);
+      if (isInputFocused) return;
+      
+      slides.scrollTo({ top: targetStep * slides.clientHeight, behavior: 'auto' });
+      handleScroll();
+    });
+
+    slides.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+  </script>
+
+  <div class="swipe-overlay" id="swipeOverlay">
+    <div class="swipe-animation-wrapper">
+      <div class="floating-arrows">
+        <svg class="arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+        <svg class="arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      </div>
+      <svg class="hand-pointer-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+        <path d="M8 16a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
+        <path d="M12 12v-8"></path>
+        <path d="M9 7l3 -3l3 3"></path>
+      </svg>
+    </div>
+    <div class="swipe-instruction-text">Swipe Up</div>
+  </div>
+
+  <script>
+    const swipeOverlay = document.getElementById('swipeOverlay');
+    let hasUserSwiped = false;
+    let overlayInterval;
+
+    function showSwipeOverlay() {
+      if (hasUserSwiped) return;
+      
+      // Reset state to trigger animation cleanly
+      swipeOverlay.classList.remove('show');
+      void swipeOverlay.offsetWidth; // Trigger reflow
+      
+      swipeOverlay.classList.add('show');
+      
+      setTimeout(() => {
+        if (!hasUserSwiped) {
+          swipeOverlay.classList.remove('show');
+        }
+      }, 1800); // Matches the 1.8s animation duration
+    }
+
+    // Wait exactly 5 seconds before possibly showing it for the first time
+    overlayInterval = setInterval(showSwipeOverlay, 5000);
+
+    function stopSwipeOverlay() {
+      if (!hasUserSwiped) {
+        hasUserSwiped = true;
+        clearInterval(overlayInterval);
+        swipeOverlay.classList.remove('show');
+      }
+    }
+  </script>
+
+</body>
+</html>
